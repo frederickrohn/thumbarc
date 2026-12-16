@@ -70,7 +70,8 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: "$RUNNER_TEMP/venv/bin/python" scripts/ci_provision.py setup
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" scripts/ci_provision.py setup
 
       - name: Archive (ad-hoc local build)
         env:
