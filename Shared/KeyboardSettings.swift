@@ -130,7 +130,7 @@ public struct KeyboardConfiguration: Codable, Equatable {
 /// Persists configuration in the shared App Group so changes made in the
 /// companion app immediately take effect in the system keyboard extension.
 public final class KeyboardSettingsStore: ObservableObject {
-    public static let appGroupID = "group.com.thumbarc.keyboard"
+    public static let appGroupID = "group.com.frederickrohn.thumbarc"
     private static let storageKey = "thumbarc.keyboard.configuration.v1"
 
     @Published public var config: KeyboardConfiguration {

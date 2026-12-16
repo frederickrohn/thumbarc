@@ -1,6 +1,6 @@
 name: ThumbArc
 options:
-  bundleIdPrefix: com.thumbarc
+  bundleIdPrefix: com.frederickrohn
   deploymentTarget:
     iOS: "16.0"
   xcodeVersion: "16.0"
@@ -30,6 +30,7 @@ targets:
         CFBundleDisplayName: ThumbArc
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UIRequiresFullScreen: false
         UISupportedInterfaceOrientations:
@@ -45,10 +46,10 @@ targets:
       path: ThumbArcApp/ThumbArcApp.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.thumbarc.keyboard
+          - group.com.frederickrohn.thumbarc
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.thumbarc.keyboard
+        PRODUCT_BUNDLE_IDENTIFIER: com.frederickrohn.thumbarc
         PRODUCT_NAME: ThumbArc
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     dependencies:
@@ -79,9 +80,9 @@ targets:
       path: KeyboardExtension/KeyboardExtension.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.thumbarc.keyboard
+          - group.com.frederickrohn.thumbarc
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.thumbarc.keyboard.extension
+        PRODUCT_BUNDLE_IDENTIFIER: com.frederickrohn.thumbarc.extension
         PRODUCT_NAME: ThumbArcKeyboardExtension
         SKIP_INSTALL: YES
