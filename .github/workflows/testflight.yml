@@ -81,6 +81,16 @@ jobs:
         run: |
           KEY_PATH="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
 
+          # Create and unlock a temporary keychain so Xcode can generate & store
+          # an Apple Distribution certificate automatically on the CI runner.
+          KEYCHAIN_PATH="$RUNNER_TEMP/build.keychain-db"
+          KEYCHAIN_PASS="$(uuidgen)"
+          security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH"
+          security default-keychain -d user -s "$KEYCHAIN_PATH"
+
           cat > build/ExportOptions.plist <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -98,6 +108,7 @@ jobs:
           </plist>
           EOF
 
+          set +e
           xcodebuild -exportArchive \
             -archivePath build/ThumbArc.xcarchive \
             -exportPath build/export \
@@ -106,3 +117,14 @@ jobs:
             -authenticationKeyPath "$KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          EXPORT_RC=$?
+          set -e
+
+          if [ "$EXPORT_RC" -ne 0 ]; then
+            echo "--- Dumping Xcode distribution logs for diagnostics ---"
+            LOG_DIR="$(ls -td /var/folders/*/*/T/*xcdistributionlogs 2>/dev/null | head -n 1)"
+            if [ -n "$LOG_DIR" ] && [ -f "$LOG_DIR/IDEDistribution.standard.log" ]; then
+              tail -n 120 "$LOG_DIR/IDEDistribution.standard.log"
+            fi
+            exit "$EXPORT_RC"
+          fi
