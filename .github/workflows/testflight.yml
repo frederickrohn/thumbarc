@@ -19,7 +19,8 @@ jobs:
       - name: Install XcodeGen & Python JWT deps
         run: |
           brew install xcodegen
-          python3 -m pip install --quiet PyJWT cryptography
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet PyJWT cryptography
 
       - name: Configure Team ID
         env:
@@ -69,7 +70,7 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: python3 scripts/ci_provision.py setup
+        run: "$RUNNER_TEMP/venv/bin/python" scripts/ci_provision.py setup
 
       - name: Archive (ad-hoc local build)
         env:
@@ -126,4 +127,7 @@ jobs:
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: python3 scripts/ci_provision.py cleanup
+        run: |
+          if [ -x "$RUNNER_TEMP/venv/bin/python" ] && [ -f build/ci_provision_state.json ]; then
+            "$RUNNER_TEMP/venv/bin/python" scripts/ci_provision.py cleanup
+          fi
