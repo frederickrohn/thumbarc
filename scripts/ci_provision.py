@@ -120,6 +120,10 @@ def create_distribution_cert(keychain_path: str, keychain_pass: str) -> str:
     cer_file.write_bytes(base64.b64decode(cert_b64))
     print(f"Created temporary IOS_DISTRIBUTION certificate: {cert_id}")
 
+    # Persist cert_id immediately so cleanup always revokes it even if a later command fails
+    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    STATE_FILE.write_text(json.dumps({"cert_id": cert_id, "profile_ids": []}))
+
     # Convert DER cert + RSA key to PKCS#12 and import into CI keychain
     pem_file = work / "dist.pem"
     subprocess.run(["openssl", "x509", "-inform", "DER", "-in", str(cer_file), "-out", str(pem_file)], check=True)
@@ -131,7 +135,6 @@ def create_distribution_cert(keychain_path: str, keychain_pass: str) -> str:
             "-inkey", str(key_file),
             "-in", str(pem_file),
             "-passout", f"pass:{p12_pass}",
-            "-legacy",
         ],
         check=True,
     )
