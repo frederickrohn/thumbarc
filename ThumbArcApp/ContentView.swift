@@ -26,35 +26,37 @@ struct ContentView: View {
         GeometryReader { geo in
             let currentIsLandscape = geo.size.width > geo.size.height
 
-            VStack(spacing: 0) {
-                headerBar
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 12)
-                    .background(.ultraThinMaterial)
+            ZStack(alignment: .bottom) {
+                VStack(spacing: 0) {
+                    headerBar
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 12)
+                        .background(.ultraThinMaterial)
 
-                Divider()
+                    Divider()
 
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        scratchpadSection
-                        presetsSection
-                        ergonomicSlidersSection
-                        behaviorSection
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 20) {
+                            scratchpadSection
+                            presetsSection
+                            ergonomicSlidersSection
+                            behaviorSection
+                        }
+                        .padding(20)
+                        .padding(.bottom, showKeyboardPreview ? min(activeProfileBinding.wrappedValue.totalKeyboardHeight, geo.size.height * 0.65) + 20 : 20)
+                        .frame(maxWidth: 920)
+                        .frame(maxWidth: .infinity)
                     }
-                    .padding(20)
-                    .frame(maxWidth: 920)
-                    .frame(maxWidth: .infinity)
                 }
 
                 if showKeyboardPreview {
-                    Divider()
                     SplitKeyboardView(
                         settings: settings,
                         actions: previewActions,
                         showGlobeKey: true,
                         forcedLandscape: editingLandscape
                     )
-                    .frame(height: activeProfileBinding.wrappedValue.totalKeyboardHeight)
+                    .frame(height: min(activeProfileBinding.wrappedValue.totalKeyboardHeight, geo.size.height * 0.68))
                     .animation(.easeInOut(duration: 0.16), value: activeProfileBinding.wrappedValue)
                 }
             }
@@ -232,8 +234,8 @@ struct ContentView: View {
                     title: "Bottom Lift (Grip Height)",
                     valueText: "\(Int(activeProfileBinding.wrappedValue.bottomLift)) pt",
                     value: activeProfileBinding.bottomLift,
-                    range: 0...68,
-                    step: 2
+                    range: 0...340,
+                    step: 4
                 )
 
                 sliderCard(

@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import UIKit
 
@@ -5,6 +6,7 @@ public final class KeyboardViewController: UIInputViewController {
     private let settingsStore = KeyboardSettingsStore()
     private var hostingController: UIHostingController<SplitKeyboardView>?
     private var heightConstraint: NSLayoutConstraint?
+    private var cancellables = Set<AnyCancellable>()
 
     public override func viewDidLoad() {
         super.viewDidLoad()
@@ -66,6 +68,13 @@ public final class KeyboardViewController: UIInputViewController {
         constraint.isActive = true
         self.heightConstraint = constraint
         self.hostingController = host
+
+        settingsStore.$config
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.updateKeyboardHeight()
+            }
+            .store(in: &cancellables)
     }
 
     public override func viewWillAppear(_ animated: Bool) {
@@ -97,18 +106,17 @@ public final class KeyboardViewController: UIInputViewController {
     }
 
     private func currentDesiredHeight(for size: CGSize? = nil) -> CGFloat {
+        let screenBounds = view.window?.windowScene?.screen.bounds ?? UIScreen.main.bounds
         let isLandscape: Bool
         if let size {
             isLandscape = size.width > size.height
-        } else if let screenBounds = view.window?.windowScene?.screen.bounds {
-            isLandscape = screenBounds.width > screenBounds.height
         } else {
-            let bounds = UIScreen.main.bounds
-            isLandscape = bounds.width > bounds.height
+            isLandscape = screenBounds.width > screenBounds.height
         }
 
         let profile = isLandscape ? settingsStore.config.landscape : settingsStore.config.portrait
-        return profile.totalKeyboardHeight
+        let maxAllowedHeight = max(320, screenBounds.height * 0.68)
+        return min(profile.totalKeyboardHeight, maxAllowedHeight)
     }
 
     private func computeShouldAutoCapitalize() -> Bool {

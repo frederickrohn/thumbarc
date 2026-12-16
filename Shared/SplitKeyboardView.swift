@@ -155,7 +155,7 @@ public struct SplitKeyboardView: View {
             let palette = KeyboardPalette.resolve(theme: settings.config.theme, colorScheme: colorScheme)
 
             let edgeInset = CGFloat(profile.edgeInset)
-            let maxHalfWidth = max(140, (geo.size.width - edgeInset * 2 - 24) * 0.5)
+            let maxHalfWidth = max(130, (geo.size.width - edgeInset * 2 - 84) * 0.5)
             let halfWidth = min(maxHalfWidth, geo.size.width * CGFloat(profile.halfWidthRatio))
 
             VStack(spacing: 0) {
@@ -177,9 +177,48 @@ public struct SplitKeyboardView: View {
                         onAction: handleAction,
                         onMoveCursor: actions.moveCursor
                     )
+                    .padding(8)
+                    .background(
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .fill(palette.dockBackground.opacity(2.2))
+                    )
                     .rotationEffect(.degrees(profile.tiltDegrees), anchor: .bottomLeading)
 
-                    Spacer(minLength: 16)
+                    Spacer(minLength: 8)
+
+                    // Compact live up/down grip-height nudge controls
+                    VStack(spacing: 8) {
+                        Button {
+                            nudgeBottomLift(by: 24, isLandscape: isLandscape)
+                        } label: {
+                            Image(systemName: "chevron.up")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundColor(palette.keyText.opacity(0.75))
+                                .frame(width: 34, height: 30)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .fill(palette.secondaryFill.opacity(0.85))
+                                )
+                        }
+                        .buttonStyle(.plain)
+
+                        Button {
+                            nudgeBottomLift(by: -24, isLandscape: isLandscape)
+                        } label: {
+                            Image(systemName: "chevron.down")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundColor(palette.keyText.opacity(0.75))
+                                .frame(width: 34, height: 30)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .fill(palette.secondaryFill.opacity(0.85))
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.bottom, 10)
+
+                    Spacer(minLength: 8)
 
                     KeyboardHalfView(
                         side: .right,
@@ -196,13 +235,18 @@ public struct SplitKeyboardView: View {
                         onAction: handleAction,
                         onMoveCursor: actions.moveCursor
                     )
+                    .padding(8)
+                    .background(
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .fill(palette.dockBackground.opacity(2.2))
+                    )
                     .rotationEffect(.degrees(-profile.tiltDegrees), anchor: .bottomTrailing)
                 }
-                .padding(.horizontal, edgeInset)
+                .padding(.horizontal, max(2, edgeInset - 4))
                 .padding(.bottom, CGFloat(profile.bottomLift) + 8)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-            .background(palette.dockBackground)
+            .background(Color.clear)
         }
         .onAppear {
             syncAutoCapitalize()
@@ -277,6 +321,16 @@ public struct SplitKeyboardView: View {
 
         case .dismiss:
             actions.dismissKeyboard()
+        }
+    }
+
+    private func nudgeBottomLift(by delta: Double, isLandscape: Bool) {
+        if isLandscape {
+            let next = min(340, max(0, settings.config.landscape.bottomLift + delta))
+            settings.config.landscape.bottomLift = next
+        } else {
+            let next = min(340, max(0, settings.config.portrait.bottomLift + delta))
+            settings.config.portrait.bottomLift = next
         }
     }
 

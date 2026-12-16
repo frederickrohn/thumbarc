@@ -25,7 +25,7 @@ public struct OrientationProfile: Codable, Equatable {
         halfWidthRatio: 0.34,
         keyHeight: 56,
         keySpacing: 6,
-        bottomLift: 16,
+        bottomLift: 130,
         edgeInset: 10
     )
 
@@ -35,7 +35,7 @@ public struct OrientationProfile: Codable, Equatable {
         halfWidthRatio: 0.44,
         keyHeight: 54,
         keySpacing: 5,
-        bottomLift: 12,
+        bottomLift: 150,
         edgeInset: 6
     )
 
@@ -44,7 +44,7 @@ public struct OrientationProfile: Codable, Equatable {
         // 4 rows + spacing + top/bottom padding + arc vertical travel + bottom lift
         let rowsHeight = CGFloat(keyHeight) * 4.0 + CGFloat(keySpacing) * 3.0
         let arcAllowance = CGFloat(arcCurve) * 28.0 + CGFloat(tiltDegrees) * 1.4
-        let chromePadding: CGFloat = 28.0
+        let chromePadding: CGFloat = 44.0
         return rowsHeight + arcAllowance + chromePadding + CGFloat(bottomLift)
     }
 }
@@ -69,18 +69,18 @@ public enum KeyboardTheme: String, Codable, CaseIterable, Identifiable {
 
 public enum ErgonomicPreset: String, CaseIterable, Identifiable {
     case naturalArc = "Natural Arc"
+    case midScreen = "Mid-Screen Grip"
     case classicSplit = "Classic Split"
     case bigTargets = "Big Targets"
-    case highGrip = "High Grip"
 
     public var id: String { rawValue }
 
     public var subtitle: String {
         switch self {
-        case .naturalArc: return "Curved thumb sweep with balanced reach"
+        case .naturalArc: return "Curved thumb sweep, raised for side grip"
+        case .midScreen: return "Floating high up the screen for mid-edge grip"
         case .classicSplit: return "Flat split QWERTY pinned to both edges"
         case .bigTargets: return "Larger keys and wider hit areas"
-        case .highGrip: return "Lifted higher off the bottom bezel"
         }
     }
 
@@ -88,20 +88,20 @@ public enum ErgonomicPreset: String, CaseIterable, Identifiable {
         switch self {
         case .naturalArc:
             return (.defaultLandscape, .defaultPortrait)
+        case .midScreen:
+            return (
+                OrientationProfile(arcCurve: 0.65, tiltDegrees: 7.0, halfWidthRatio: 0.34, keyHeight: 56, keySpacing: 6, bottomLift: 210, edgeInset: 10),
+                OrientationProfile(arcCurve: 0.55, tiltDegrees: 5.5, halfWidthRatio: 0.44, keyHeight: 54, keySpacing: 5, bottomLift: 250, edgeInset: 6)
+            )
         case .classicSplit:
             return (
-                OrientationProfile(arcCurve: 0.0, tiltDegrees: 0.0, halfWidthRatio: 0.35, keyHeight: 56, keySpacing: 6, bottomLift: 8, edgeInset: 10),
-                OrientationProfile(arcCurve: 0.0, tiltDegrees: 0.0, halfWidthRatio: 0.44, keyHeight: 54, keySpacing: 5, bottomLift: 8, edgeInset: 6)
+                OrientationProfile(arcCurve: 0.0, tiltDegrees: 0.0, halfWidthRatio: 0.35, keyHeight: 56, keySpacing: 6, bottomLift: 110, edgeInset: 10),
+                OrientationProfile(arcCurve: 0.0, tiltDegrees: 0.0, halfWidthRatio: 0.44, keyHeight: 54, keySpacing: 5, bottomLift: 130, edgeInset: 6)
             )
         case .bigTargets:
             return (
-                OrientationProfile(arcCurve: 0.55, tiltDegrees: 5.0, halfWidthRatio: 0.39, keyHeight: 64, keySpacing: 7, bottomLift: 12, edgeInset: 8),
-                OrientationProfile(arcCurve: 0.45, tiltDegrees: 3.5, halfWidthRatio: 0.46, keyHeight: 62, keySpacing: 5, bottomLift: 10, edgeInset: 4)
-            )
-        case .highGrip:
-            return (
-                OrientationProfile(arcCurve: 0.70, tiltDegrees: 8.0, halfWidthRatio: 0.34, keyHeight: 56, keySpacing: 6, bottomLift: 48, edgeInset: 12),
-                OrientationProfile(arcCurve: 0.60, tiltDegrees: 6.0, halfWidthRatio: 0.44, keyHeight: 54, keySpacing: 5, bottomLift: 40, edgeInset: 8)
+                OrientationProfile(arcCurve: 0.55, tiltDegrees: 5.0, halfWidthRatio: 0.39, keyHeight: 64, keySpacing: 7, bottomLift: 130, edgeInset: 8),
+                OrientationProfile(arcCurve: 0.45, tiltDegrees: 3.5, halfWidthRatio: 0.46, keyHeight: 62, keySpacing: 5, bottomLift: 150, edgeInset: 4)
             )
         }
     }
